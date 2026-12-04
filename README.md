@@ -1,4 +1,4 @@
-# gemot
+<h1 align="center"><img src="https://raw.githubusercontent.com/frohlich-lab/gemot/main/docs/logo/gemot-logo-mechanism.png" alt="gemot" width="440"></h1>
 
 [![CI](https://github.com/frohlich-lab/gemot/actions/workflows/ci.yml/badge.svg)](https://github.com/frohlich-lab/gemot/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/gemot.svg)](https://pypi.org/project/gemot/)
@@ -202,7 +202,9 @@ the simulation and optimization tools underneath it,
 
 ## License
 
-MIT; see [LICENSE](https://github.com/frohlich-lab/gemot/blob/main/LICENSE).
+MIT; see [LICENSE](https://github.com/frohlich-lab/gemot/blob/main/LICENSE). The logos in
+[`docs/logo/`](https://github.com/frohlich-lab/gemot/tree/main/docs/logo) are public domain
+under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 ## Troubleshooting
 
