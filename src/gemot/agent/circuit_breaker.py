@@ -278,6 +278,17 @@ def _is_transport_error(exc: BaseException) -> bool:
     return isinstance(exc, httpx2.TransportError)
 
 
+def _bridged(exc: Exception) -> Exception:
+    """The failure the tool bridge wrapped, or ``exc``. From langchain 1.7, ``langchain.mcp`` turns
+    a call's transport or JSON-RPC failure into a ``ToolException`` naming only its type, raised
+    from the failure; the breaker sorts the failure itself, as it did when the failure reached it."""
+    from langchain_core.tools import ToolException
+
+    if isinstance(exc, ToolException) and isinstance(exc.__cause__, Exception):
+        return exc.__cause__
+    return exc
+
+
 def _new_breaker_state() -> dict[str, Any]:
     """Mutable, run-scoped state shared by the wrapped tools and the lead's tool filter."""
     return {
@@ -617,7 +628,8 @@ def _wrap_tools_with_circuit_breaker(
                 arguments = _coerce_int_args(arguments, strings)
                 try:
                     result = await orig(**arguments)
-                except Exception as exc:  # a raised tool error (e.g. MCP isError -> ToolException)
+                except Exception as raised:  # a raised tool error (MCP isError -> ToolException)
+                    exc = _bridged(raised)
                     # The server's own report arrives here: an `isError` result, which the
                     # adapter raises and its `handle_tool_error` would hand the model as a result.
                     if ours and (hit := infrastructure.find_in_error(exc)) is not None:
@@ -714,7 +726,7 @@ def _wrap_tools_with_circuit_breaker(
                         # the model gets the error as the result and can ask for less; the
                         # 3-strike count above still applies.
                         return (sig, None)
-                    raise
+                    raise exc
                 content, artifact = result if isinstance(result, tuple) else (result, None)
                 # The whole text, not only an error's: before PEtab-MCP#95 a fit that crashed on
                 # the errno came back as a REJECTION ("the edit applied but the fit crashed

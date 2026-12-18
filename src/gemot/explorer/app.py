@@ -135,12 +135,15 @@ def run_page(run_id: str, archive_root: Path, examples_root: Path) -> pn.viewabl
             "design tables from."
         )
     scenario = found.meta.get("scenario") or run_id
-    return build(
+    page = build(
         found.store,
         found.problem,
         poll_seconds=3.0 if found.live else 0,
         title=f"gemot · {scenario} · {run_id}",
     )
+    # The header's first link, to the template's site_url, "/": back to the list of runs.
+    page.site = "gemot runs"
+    return page
 
 
 def serve(
